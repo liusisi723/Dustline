@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141713">
+  <meta name="description" content="余烬撤离：进入封锁区，摧毁巡逻无人机，在收缩的安全区中生存。">
+  <title>余烬撤离 / EMBER ZONE</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="game" aria-label="余烬撤离">
+    <div class="backdrop" aria-hidden="true">
+      <svg viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
+            <stop stop-color="#191d19"/><stop offset=".62" stop-color="#505045"/><stop offset="1" stop-color="#a16441"/>
+          </linearGradient>
+          <radialGradient id="sun-haze">
+            <stop stop-color="#ffa158" stop-opacity=".72"/><stop offset="1" stop-color="#a84e24" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="ground" x2="0" y2="1" gradientUnits="objectBoundingBox">
+            <stop stop-color="#454338"/><stop offset="1" stop-color="#141713"/>
+          </linearGradient>
+          <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+            <path d="M64 0H0V64" fill="none" stroke="#e3d6b8" stroke-opacity=".12"/>
+          </pattern>
+          <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+            <path d="M0 0H4" stroke="#10120f" stroke-opacity=".23"/>
+          </pattern>
+        </defs>
+        <path fill="url(#sky)" d="M0 0h1600v960H0z"/>
+        <ellipse cx="1160" cy="403" rx="490" ry="360" fill="url(#sun-haze)"/>
+        <circle cx="1154" cy="394" r="142" fill="#ca7448" opacity=".8"/>
+        <g fill="none" stroke="#f8ad76" opacity=".42"><circle cx="1154" cy="394" r="164"/><circle cx="1154" cy="394" r="190" stroke-dasharray="1 8"/><path d="M1154 180v28m0 372v28M943 394h28m367 0h28"/></g>
+        <path d="m0 457 134-106 101 55 140-136 105 93 98-65 155 140 94-86 87 28 158-113 120 131 111-109 187 97 110-69v393H0Z" fill="#494b41"/>
+        <path d="m235 406 140-136-32 119 82-33 55 7-124 109Zm592-54 87 28 158-113-47 117 52-28 115 42-175 72Zm365 46 111-109-15 80 46-19 156 36-119 67Z" fill="#737064" opacity=".6"/>
+        <path d="m0 478 159-57 190 44 227-64 243 108 208-75 135 38 171-104 72 42 195-51v371H0Z" fill="#363b34"/>
+        <path d="m575 401 44 91-50 26 250-9zm758-33-76 91 148-49zm0 0 41 80 96-3 130-86-195 51Z" fill="#4c4e41"/>
+        <path d="m0 624 138-36 169 45 235-103 91 24 182-46 171 33 191-64 130 23 169-45 124 46v459H0z" fill="url(#ground)"/>
+        <path d="m0 760 307-127-10 56 246-161 90 26-40 66 222-112-49 61 220-28 191-64-59 92 189-69 169-45-83 72 207-26v459H0z" fill="#202620"/>
+        <path d="m0 818 279-84 169 35 246-137 155 20 154-61 155 28 154-45 288 54v332H0z" fill="#30342b"/>
+        <path d="m1252 562-110 43 41 72 83 21-183 74-179 188h93l203-167 163-88-126-48-50-47z" fill="#77705b" opacity=".67"/>
+        <path d="m1246 566-81 41 45 60 112 31-180 88-165 160" stroke="#e39155" stroke-opacity=".6" stroke-width="2" stroke-dasharray="8 12" fill="none"/>
+        <g stroke="#999a7d" stroke-opacity=".23" fill="none">
+          <path d="m694 632 113 98 196-139 79 181m-275-42 97 230m-625-226 28-101 141 136 153 89 93-226m-93 226-275 102m756-188 154 188m76-386 51 131 237 4m-288-135-5-74m56 205 49 213m-513-146 119 27m-571-30 98-239"/>
+        </g>
+        <g transform="translate(1281 470)" stroke="#20231d" stroke-width="5" fill="none">
+          <path d="m-21 118 16-157h14l16 157M-18 83l38-39L-11 13l25-29M22 83l-37-39L15 13-9-16M2-39v-58m-22 34h43m-33-12h25"/>
+          <path d="m-31 99 30-10 40 12v23l-70-1Z" fill="#292d24"/>
+          <circle cx="2" cy="-97" r="4" fill="#ffa55d" stroke="none"/>
+        </g>
+        <g transform="translate(1068 422)" fill="#282b23" stroke="#22251f" stroke-width="2">
+          <path d="m-14-6 7-6h14l7 6-4 9-10 6-10-6zM-12-5l-41-14-13 3 6 5 49 13m26-7 39-14 13 3-6 5-49 13"/>
+          <path d="M-79-18h43m73 0h43" fill="none"/><path d="M-4 1h8" stroke="#f19a60"/>
+        </g>
+        <path fill="url(#grid)" opacity=".56" d="M0 0h1600v960H0z"/>
+        <path fill="url(#scan)" d="M0 0h1600v960H0z"/>
+      </svg>
+    </div>
+    <div id="viewport" aria-label="游戏场景"></div>
+
+    <div id="hud" hidden>
+      <div class="hud-top">
+        <div class="zone-status"><span class="status-light" aria-hidden="true"></span><div><span class="meta">封锁区 / ZONE</span><strong id="zone">00:00</strong></div></div>
+        <div class="heading"><span class="meta">方位 / HEADING</span><strong id="compass">N</strong><i aria-hidden="true"></i></div>
+        <div class="game-actions">
+          <button class="hud-button" id="mute" type="button" title="切换声音">声音</button>
+          <button class="hud-button" id="pause" type="button" title="暂停 (Esc)">暂停</button>
+        </div>
+      </div>
+      <div class="radar">
+        <div class="radar-top meta"><span>战术雷达</span><span>N ↑</span></div>
+        <canvas id="minimap" width="144" height="144" aria-label="战术小地图"></canvas>
+        <div class="hostiles"><span class="meta">剩余目标</span><strong id="remaining">10</strong></div>
+      </div>
+      <div id="crosshair" aria-hidden="true"><i></i><b></b></div>
+      <div id="message" role="status" aria-live="polite"></div>
+      <div class="hud-bottom">
+        <div class="hud-stat integrity"><span class="meta">生命值 / VITALS</span><div><strong id="health">100</strong><span class="hud-unit">HP</span></div></div>
+        <div class="hud-stat magazine"><span class="meta">弹药 / AMMUNITION</span><div><strong id="ammo">24</strong><span class="ammo-divider">/</span><strong id="reserve">120</strong></div></div>
+      </div>
+    </div>
+
+    <div id="damage" aria-hidden="true"></div>
+
+    <div id="touch" hidden aria-label="触屏控制">
+      <div id="look-pad" aria-label="拖动瞄准"></div>
+      <div id="move-pad" aria-label="拖动移动"><span id="move-dot"></span><span class="move-label" aria-hidden="true">移动</span></div>
+      <div class="touch-actions">
+        <button id="sprint" type="button">冲刺</button>
+        <button id="reload" type="button">换弹</button>
+        <button id="fire" type="button">开火</button>
+      </div>
+    </div>
+
+    <section id="overlay" aria-labelledby="panel-title">
+      <div class="overlay-frame">
+        <header class="brief-header">
+          <div class="identity"><span class="insignia" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 32 32" fill="none"><path d="m16 2 11 6v14l-11 8-11-8V8z" stroke="currentColor" stroke-width="1.5"/><path d="m10 21 6-12 6 12m-9-3h6" stroke="currentColor" stroke-width="1.5"/></svg></span><div>余烬行动<span>EMBER OPERATIONS</span></div></div>
+          <div class="brief-signal meta"><i class="status-light" aria-hidden="true"></i> 指挥链路在线 <span>／</span> UPLINK LIVE</div>
+        </header>
+
+        <div class="brief-body">
+          <div class="brief-content">
+            <div class="kicker meta"><span>01</span> 作战简报 <i></i> MISSION BRIEF</div>
+            <h1 id="panel-title">余烬撤离</h1>
+            <div class="title-en" aria-hidden="true">EMBER<span>.</span>ZONE</div>
+            <p id="panel-copy">封锁线正在向内收缩。摧毁滞留区的 <strong>10 台巡逻无人机</strong>，始终待在安全区内，避开缩圈伤害。</p>
+            <button type="button" id="play">开始行动 <span aria-hidden="true">↗</span></button>
+          </div>
+          <aside class="target" aria-hidden="true">
+            <span class="target-tl"></span><span class="target-tr"></span><span class="target-bl"></span><span class="target-br"></span>
+            <div class="target-meta meta"><span>光学侦察<br>OPTICAL RECON</span><span>EZ / 01</span></div>
+            <span class="target-lock"></span>
+            <div class="target-caption"><span>01</span><div><strong>余烬封锁区</strong><small>EMBER EXCLUSION ZONE</small></div></div>
+          </aside>
+        </div>
+
+        <footer class="brief-footer">
+          <div class="sector meta"><span>01</span><div>行动区域<small>FIELD SECTOR</small></div></div>
+          <div class="controls" aria-label="键鼠操作"><span><kbd>WASD</kbd> 移动</span><span><kbd>鼠标</kbd> 瞄准 / 开火</span><span><kbd>R</kbd> 换弹</span><span><kbd>Shift</kbd> 冲刺</span><span><kbd>Esc</kbd> 暂停</span></div>
+          <div class="mobile-tip">左侧移动 · 右侧瞄准 · 按钮开火 / 换弹 / 冲刺</div>
+        </footer>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./game.mjs"></script>
+</body>
+</html>
