@@ -1,15 +1,29 @@
 import * as T from './vendor/three.module.min.js';
 
+const profiles={
+  smooth:{ratio:1, pixels:950000},
+  balanced:{ratio:1.45, pixels:1800000},
+  sharp:{ratio:2, pixels:3100000}
+};
+
+function paintTexture(width,height,paint){
+  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+  paint(canvas.getContext('2d'),width,height);
+  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+  return texture;
+}
+
 export function buildScene(host) {
   const renderer = new T.WebGLRenderer({antialias: !matchMedia('(pointer:coarse)').matches, alpha:false});
   host.append(renderer.domElement);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(72,1,.035,350);
   scene.add(cam);
-  scene.background = new T.Color(0xf6d5a2);
-  scene.fog = new T.FogExp2(0xf1cf9e,.010);
-  scene.add(new T.HemisphereLight(0xfff8ed,0x978273,1.8));
-  const light = new T.DirectionalLight(0xffecd0,2.35);
-  light.position.set(-50,65,-28); scene.add(light);
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.13;
+  scene.background = new T.Color(0xe4b38b);
+  scene.fog = new T.FogExp2(0xd0a288,.009);
+  scene.add(new T.HemisphereLight(0xc0e1ed,0x946749,1.64));
+  const light = new T.DirectionalLight(0xffbc7b,2.65);
+  light.position.set(-42,32,-62); scene.add(light);
   const cube = new T.BoxGeometry(), cone = new T.ConeGeometry(.5,1,7), disk = new T.CylinderGeometry(.5,.5,1,12);
   const solid = new T.MeshStandardMaterial({roughness:.88,flatShading:true});
   const groups = new Map(), matrix = new T.Object3D();
@@ -23,7 +37,24 @@ export function buildScene(host) {
   const rand=()=> (seed=seed*16807%2147483647)/2147483647;
   const obstacles=[];
   const footprint=(x,z,w,d)=>{obstacles.push({x,z,w,d}); box(x+.7,.022,z+.36,w+1.45,.024,d+.8,0x655d45)};
-  box(0,-.11,0,420,.22,420,0xa9a266);
+  // A small tiled texture adds grit up close without adding geometry or network requests.
+  let grainSeed=1459;
+  const grain=()=>((grainSeed=Math.imul(grainSeed,1664525)+1013904223|0)>>>0)/4294967296;
+  const soil=paintTexture(256,256,(ctx,w,h)=>{
+    const data=ctx.createImageData(w,h);
+    for(let i=0;i<data.data.length;i+=4){
+      const shade=(grain()-.5)*27;
+      data.data.set([146+shade,130+shade,102+shade,255],i);
+    }
+    ctx.putImageData(data,0,0);
+    for(let i=0;i<1900;i++){
+      ctx.fillStyle=grain()<.52?'#3e2e2260':'#dfc39b66';
+      ctx.fillRect(grain()*w,grain()*h,1+grain()*3,1+grain()*2);
+    }
+  });
+  soil.wrapS=soil.wrapT=T.RepeatWrapping;soil.repeat.set(28,28);soil.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  const terrain=new T.Mesh(new T.PlaneGeometry(420,420),new T.MeshStandardMaterial({map:soil,roughness:.96}));
+  terrain.rotation.x=-Math.PI/2;scene.add(terrain);
   for(let i=0;i<1350;i++){
     const x=rand()*184-92,z=rand()*184-92;
     box(x,.005,z,.3+rand()*3,.009,rand()*1.55,rand()<.5?0x948e54:0xbab06d,rand()*5);
@@ -78,18 +109,36 @@ export function buildScene(host) {
     if(i%4===0)box(-23,i*2+1,-76,6,.25,6,0x454c47);
   }
   for(let i=-80;i<=80;i+=4)for(const s of [-80,80]){box(i,1.25,s,3.95,2.5,.6,0x635e4d);box(s,1.25,i,.6,2.5,3.95,0x635e4d)}
+  // Painted rail crossings and reflective markers stay flush with the ground.
+  for(const z of [-18,36]){
+    for(const offset of [-1.4,1.4])box(0,.033,z+offset,162,.012,.12,0x3e3731);
+    for(let x=-78;x<79;x+=3)box(x,.028,z,.24,.011,4.4,0x655549);
+    for(const x of [-38,0,42])for(let i=-2;i<=2;i++)for(const dz of [-3.6,3.6])box(x+i*.9,.04,z+dz,.42,.012,.72,0xe3aa64);
+  }
   for(const [geom,items] of groups){
     const mesh=new T.InstancedMesh(geom,solid,items.length);
     items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,new T.Color(c))});scene.add(mesh);
   }
   const sky = new T.Mesh(new T.SphereGeometry(270,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 dir;
     void main(){vec3 d=normalize(dir);float sun=distance(d,normalize(vec3(-.42,.32,-1.)));
-    vec3 c=mix(vec3(.96,.67,.36),vec3(.11,.38,.54),smoothstep(.0,.66,d.y));
-    gl_FragColor=vec4(c+vec3(1.,.73,.33)*(.035/(sun+.016)+1.8*(1.-smoothstep(.055,.06,sun))),1.);
+    vec3 c=mix(vec3(.68,.35,.19),vec3(.065,.19,.29),smoothstep(.0,.66,d.y));
+    float cloud=sin(23.*d.y+3.*sin(4.*d.x+6.*d.z))+sin(47.*d.y+10.*d.x-8.*d.z)*.32;
+    c+=vec3(.24,.11,.07)*smoothstep(.58,1.21,cloud)*smoothstep(.02,.17,d.y)*(1.-smoothstep(.2,.68,d.y));
+    gl_FragColor=vec4(c+vec3(1.,.63,.32)*(.021/(sun+.022)+2.4*(1.-smoothstep(.034,.039,sun))),1.);
+    #include <tonemapping_fragment>
     #include <colorspace_fragment>
     }`})); scene.add(sky);
-  const wall=new T.Mesh(new T.CylinderGeometry(1,1,24,96,1,true), new T.MeshBasicMaterial({color:0x54ddfd,side:T.DoubleSide,transparent:true,opacity:.24,depthWrite:false})); scene.add(wall);
-  const line=new T.Mesh(new T.CylinderGeometry(1,1,.25,96,1,true),new T.MeshBasicMaterial({color:0x96fbff,side:T.DoubleSide}));scene.add(line);
+  const bands=paintTexture(64,128,(ctx,w,h)=>{
+    const fade=ctx.createLinearGradient(0,0,0,h);
+    fade.addColorStop(0,'#72deff00');fade.addColorStop(.72,'#72deff23');fade.addColorStop(1,'#72deff7a');
+    ctx.fillStyle=fade;ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle='#a1f0ff52';ctx.lineWidth=2;ctx.beginPath();
+    ctx.moveTo(0,42);ctx.lineTo(w/2,67);ctx.lineTo(w,42);ctx.stroke();
+    ctx.fillStyle='#baf5ff50';ctx.fillRect(0,101,w,2);
+  });
+  bands.wrapS=T.RepeatWrapping;bands.repeat.x=42;
+  const wall=new T.Mesh(new T.CylinderGeometry(1,1,14,128,1,true),new T.MeshBasicMaterial({map:bands,side:T.DoubleSide,forceSinglePass:true,transparent:true,depthWrite:false,toneMapped:false}));scene.add(wall);
+  const line=new T.Mesh(new T.CylinderGeometry(1,1,.13,128,1,true),new T.MeshBasicMaterial({color:0x96fbff,side:T.DoubleSide,toneMapped:false}));scene.add(line);
   const mats=new Map();
   function part(parent,x,y,z,w,h,d,c,glow=false,geo=cube){
     const key=c+':'+glow;
@@ -125,23 +174,24 @@ export function buildScene(host) {
   part(gun,-.146,-.157,-.058,.14,.15,.38,0x616047).rotation.y=-.45;
   part(gun,.03,-.10,.18,.146,.15,.19,0x424736);
   const flash=part(gun,0,.015,-.64,.095,.095,.19,0xffc243,true);flash.visible=false;
-  let kick=0;
-  function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt(2200000/(w*h))));renderer.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?84:72;cam.updateProjectionMatrix()}
+  let kick=0,quality='balanced';
+  function resize(){const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight,{ratio,pixels}=profiles[quality];renderer.setPixelRatio(Math.min(devicePixelRatio,ratio,Math.sqrt(pixels/(w*h))));renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?84:72;cam.updateProjectionMatrix()}
   resize();addEventListener('resize',resize);
-  function render(match,yaw,pitch,moving,dt,active){
+  function render(match,yaw,pitch,moving,dt,reducedMotion){
     const {player:p,zone:z,elapsed:t}=match;
     cam.position.set(p.x,1.8,p.z);cam.rotation.set(pitch,yaw,0,'YXZ');sky.position.copy(cam.position);
-    wall.position.set(z.x,10,z.z);wall.scale.set(z.radius,1,z.radius);line.position.set(z.x,.14,z.z);line.scale.copy(wall.scale);
+    wall.position.set(z.x,7,z.z);wall.scale.set(z.radius,1,z.radius);line.position.set(z.x,.105,z.z);line.scale.copy(wall.scale);
     enemies.forEach(({group,shadow},i)=>{
       const a=match.drones[i];group.visible=shadow.visible=!!a?.alive;if(!a?.alive)return;
       group.position.set(a.x,1.82+Math.sin(t*3+i)*.14,a.z);shadow.position.set(a.x,.045,a.z);
-      group.rotation.y=Math.atan2(p.x-a.x,p.z-a.z);group.rotation.z=Math.sin(t*2+i)*.065;
+      group.rotation.y=Math.atan2(p.x-a.x,p.z-a.z);group.rotation.z=reducedMotion?0:Math.sin(t*2+i)*.065;
     });
-    kick=Math.max(0,kick-dt*8);gun.visible=active;flash.visible=kick>.64;
-    const bob=moving?Math.sin(t*13)*.009:Math.sin(t*2)*.002;
-    gun.position.set(Math.min(.21,.33*cam.aspect)+bob,-.228+Math.abs(bob),-.51+kick*.049);
-    gun.rotation.set(kick*.06-(p.reloading>0?.46:0),.16,p.reloading>0?-.48:0);
+    kick=Math.max(0,kick-dt*8);flash.visible=!reducedMotion&&kick>.64;
+    const recoil=reducedMotion?0:kick;
+    const bob=reducedMotion?0:moving?Math.sin(t*13)*.009:Math.sin(t*2)*.002;
+    gun.position.set(Math.min(.21,.33*cam.aspect)+bob,-.228+Math.abs(bob),-.51+recoil*.049);
+    gun.rotation.set(recoil*.06-(p.reloading>0?.46:0),.16,p.reloading>0?-.48:0);
     renderer.render(scene,cam);
   }
-  return {obstacles,render,shoot(){kick=1},canvas:renderer.domElement};
+  return {obstacles,render,shoot(){kick=1},setQuality(value){if(Object.hasOwn(profiles,value)&&value!==quality){quality=value;resize()}},canvas:renderer.domElement};
 }

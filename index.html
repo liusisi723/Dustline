@@ -63,10 +63,10 @@
 
     <div id="hud" hidden>
       <div class="hud-top">
-        <div class="zone-status"><span class="status-light" aria-hidden="true"></span><div><span class="meta">封锁区 / ZONE</span><strong id="zone">00:00</strong></div></div>
+        <div class="zone-status" id="zone-status"><span class="status-light" aria-hidden="true"></span><div><span class="meta" id="zone-label">下次缩圈</span><strong id="zone">00:00</strong></div></div>
         <div class="heading"><span class="meta">方位 / HEADING</span><strong id="compass">N</strong><i aria-hidden="true"></i></div>
         <div class="game-actions">
-          <button class="hud-button" id="mute" type="button" title="切换声音">声音</button>
+          <button class="hud-button" id="mute" type="button" aria-label="静音" aria-pressed="false" title="切换声音">声音</button>
           <button class="hud-button" id="pause" type="button" title="暂停 (Esc)">暂停</button>
         </div>
       </div>
@@ -78,8 +78,8 @@
       <div id="crosshair" aria-hidden="true"><i></i><b></b></div>
       <div id="message" role="status" aria-live="polite"></div>
       <div class="hud-bottom">
-        <div class="hud-stat integrity"><span class="meta">生命值 / VITALS</span><div><strong id="health">100</strong><span class="hud-unit">HP</span></div></div>
-        <div class="hud-stat magazine"><span class="meta">弹药 / AMMUNITION</span><div><strong id="ammo">24</strong><span class="ammo-divider">/</span><strong id="reserve">120</strong></div></div>
+        <div class="hud-stat integrity" id="integrity"><span class="meta">生命值 / VITALS</span><div><strong id="health">100</strong><span class="hud-unit">HP</span></div><i class="stat-track" aria-hidden="true"><i id="health-fill"></i></i></div>
+        <div class="hud-stat magazine" id="magazine"><span class="meta" id="ammo-label">弹药 / AMMO</span><div><strong id="ammo">24</strong><span class="ammo-divider">/</span><strong id="reserve">120</strong></div><i class="stat-track" aria-hidden="true"><i id="ammo-fill"></i></i></div>
       </div>
     </div>
 
@@ -104,11 +104,21 @@
 
         <div class="brief-body">
           <div class="brief-content">
-            <div class="kicker meta"><span>01</span> 作战简报 <i></i> MISSION BRIEF</div>
+            <div class="kicker meta"><span>01</span> <b id="panel-kicker">作战简报</b> <i></i> <b id="panel-code">MISSION BRIEF</b></div>
             <h1 id="panel-title">余烬撤离</h1>
             <div class="title-en" aria-hidden="true">EMBER<span>.</span>ZONE</div>
             <p id="panel-copy">封锁线正在向内收缩。摧毁滞留区的 <strong>10 台巡逻无人机</strong>，始终待在安全区内，避开缩圈伤害。</p>
-            <button type="button" id="play">开始行动 <span aria-hidden="true">↗</span></button>
+            <dl class="match-report" id="match-report" hidden>
+              <div><dt>已清除</dt><dd id="report-kills">0 / 10</dd></div>
+              <div><dt>行动时长</dt><dd id="report-time">00:00</dd></div>
+              <div><dt>剩余生命</dt><dd id="report-health">100 HP</dd></div>
+            </dl>
+            <div class="brief-actions">
+              <button type="button" id="play">开始行动 <span aria-hidden="true">↗</span></button>
+              <label class="quality-option"><span>画质</span>
+                <select id="quality"><option value="auto">自动</option><option value="smooth">流畅</option><option value="balanced">均衡</option><option value="sharp">清晰</option></select>
+              </label>
+            </div>
           </div>
           <aside class="target" aria-hidden="true">
             <span class="target-tl"></span><span class="target-tr"></span><span class="target-bl"></span><span class="target-br"></span>

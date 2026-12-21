@@ -1,5 +1,6 @@
 export const WORLD = 78;
-const MAG=24, PERSON=.43;
+export const MAG=24, RELOAD_TIME=1.14;
+const PERSON=.43;
 const rings=[{at:43,r:55,x:1,z:-3},{at:79,r:39,x:-3,z:-4},{at:112,r:25,x:0,z:-5},{at:151,r:15,x:3,z:-4}];
 const starts=[[1,0],[-15,5],[16,-4],[0,-24],[-28,-16],[19,24],[-8,32],[36,2],[-37,-22],[9,-44]];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -43,7 +44,7 @@ function move(o,obstacles,x,z,r){
 }
 export function reload(m){
   const p=m.player;if(m.phase!=='playing'||p.reloading>0||p.ammo===MAG||p.reserve===0)return false;
-  p.reloading=1.14;m.events.push({type:'reload',stage:'start'});return true;
+  p.reloading=RELOAD_TIME;m.events.push({type:'reload',stage:'start'});return true;
 }
 export function fire(m,targetIndex){
   const p=m.player;if(m.phase!=='playing'||p.reloading>0||p.cooldown>0)return false;
